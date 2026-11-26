@@ -398,108 +398,6 @@ def column_group_sub(B, i, cols):
     return after
 
 
-def _test_column_grouping(m=10, n=5000, num_repeat=5, verbose=False):
-    print ('\nTesting column_grouping ...\n')
-    A = np.array([[True, False, False, False, False],
-                  [True, True, False, True, True]])
-    grps1 = _column_group_loop(A)
-    grps2 = _column_group_recursive(A)
-    grps3 = [np.array([0]),
-             np.array([1, 3, 4]),
-             np.array([2])]
-    print ('OK' if all([np.array_equal(a, b) for (a, b) in zip(grps1, grps2)]) else 'Fail')
-    print ('OK' if all([np.array_equal(a, b) for (a, b) in zip(grps1, grps3)]) else 'Fail')
-
-    for i in iter(range(0, num_repeat)):
-        A = np.random.rand(m, n)
-        B = A > 0.5
-        start = time.time()
-        grps1 = _column_group_loop(B)
-        elapsed_loop = time.time() - start
-        start = time.time()
-        grps2 = _column_group_recursive(B)
-        elapsed_recursive = time.time() - start
-        if verbose:
-            print ('Loop     :', elapsed_loop)
-            print ('Recursive:', elapsed_recursive)
-        print ('OK' if all([np.array_equal(a, b) for (a, b) in zip(grps1, grps2)]) else 'Fail')
-    # sorted_idx = np.concatenate(grps)
-    # print B
-    # print sorted_idx
-    # print B[:,sorted_idx]
-    return
-
-
-def _test_normal_eq_comb(m=10, k=3, num_repeat=5):
-    print ('\nTesting normal_eq_comb() ...\n')
-    for i in iter(range(0, num_repeat)):
-        A = np.random.rand(2 * m, m)
-        X = np.random.rand(m, k)
-        C = (np.random.rand(m, k) > 0.5)
-        X[~C] = 0
-        B = A.dot(X)
-        B = A.T.dot(B)
-        A = A.T.dot(A)
-        Sol, a, b = normal_eq_comb(A, B, C)
-        print ('OK' if np.allclose(X, Sol) else 'Fail')
-    return
-
-
-def _test_nnlsm():
-    print ('\nTesting nnls routines ...\n')
-    m = 100
-    n = 10
-    k = 200
-    rep = 5
-
-    for r in iter(range(0, rep)):
-        A = np.random.rand(m, n)
-        X_org = np.random.rand(n, k)
-        X_org[np.random.rand(n, k) < 0.5] = 0
-        B = A.dot(X_org)
-        # B = np.random.rand(m,k)
-        # A = np.random.rand(m,n/2)
-        # A = np.concatenate((A,A),axis=1)
-        # A = A + np.random.rand(m,n)*0.01
-        # B = np.random.rand(m,k)
-
-        import time
-        start = time.time()
-        C1, info = nnlsm_blockpivot(A, B)
-        elapsed2 = time.time() - start
-        rel_norm2 = nla.norm(C1 - X_org) / nla.norm(X_org)
-        print ('nnlsm_blockpivot:    ', 'OK  ' if info[0] else 'Fail',\
-            'elapsed:{0:.4f} error:{1:.4e}'.format(elapsed2, rel_norm2))
-
-        start = time.time()
-        C2, info = nnlsm_activeset(A, B)
-        num_backup = 0
-        elapsed1 = time.time() - start
-        rel_norm1 = nla.norm(C2 - X_org) / nla.norm(X_org)
-        print ('nnlsm_activeset:     ', 'OK  ' if info[0] else 'Fail',\
-            'elapsed:{0:.4f} error:{1:.4e}'.format(elapsed1, rel_norm1))
-
-        start = time.time()
-        C3 = np.zeros([n, k])
-        for i in iter(range(0, k)):
-            res = opt.nnls(A, B[:, i])
-            C3[:, i] = res[0]
-        elapsed3 = time.time() - start
-        rel_norm3 = nla.norm(C3 - X_org) / nla.norm(X_org)
-        print ('scipy.optimize.nnls: ', 'OK  ',\
-            'elapsed:{0:.4f} error:{1:.4e}'.format(elapsed3, rel_norm3))
-
-        if num_backup > 0:
-            break
-        if rel_norm1 > 10e-5 or rel_norm2 > 10e-5 or rel_norm3 > 10e-5:
-            break
-        print ('')
-
-if __name__ == '__main__':
-    _test_column_grouping()
-    _test_normal_eq_comb()
-    _test_nnlsm()
-
 
 import numpy as np
 from tqdm import tqdm
@@ -513,7 +411,7 @@ class SymNMF:
             self,
             k: int,
             maxiter: int = 10_000,
-            tol: float = 10e-3,
+            tol: float = 1e-3,
             alpha: float = None,
     ):
 
@@ -546,6 +444,7 @@ class SymNMF:
         self.left = self.H.conj().T @ self.H
         self.right = self.A @ self.H
 
+        self.converged_ = True
         for i in tqdm(range(self.maxiter_)):
             self.W = nnlsm_blockpivot(
                 self.left + I_k,
@@ -583,3 +482,7 @@ class SymNMF:
                 projnorm = np.sqrt(W_norm ** 2 + H_norm ** 2)
                 if projnorm < self.tol_ * initgrad:
                     break
+        else:
+            # loop finished without hitting `break`: reached maxiter before tol
+            self.converged_ = False
+        self.n_iter_ = i + 1
