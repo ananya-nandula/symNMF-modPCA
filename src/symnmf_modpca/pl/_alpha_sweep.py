@@ -14,11 +14,8 @@ def alpha_sweep(W: pd.DataFrame, alphas) -> None:
     :func:`assign_modules` and the Jaccard similarity is computed between the
     gene sets of every pair of modules. The plot shows:
 
-    - a violin per ``alpha`` of the non-zero pairwise Jaccard similarities
-      (``n`` = number of module pairs that share at least one gene), and
-    - a line with the fraction of module pairs that share at least one gene.
-
-
+    a violin per ``alpha`` of the non-zero pairwise Jaccard similarities
+    (``n`` = number of module pairs that share at least one gene).
 
     Parameters
     ----------
@@ -36,7 +33,6 @@ def alpha_sweep(W: pd.DataFrame, alphas) -> None:
 
     # compute pairwise jaccard similarity between modules at each alpha
     nonzero_jaccards = []
-    fraction_overlapping = []
     for alpha in alphas:
         module_assignments, _ = assign_modules(W, alpha)
         genes_by_module = module_assignments.groupby("Module")["Gene"].apply(set)
@@ -50,7 +46,6 @@ def alpha_sweep(W: pd.DataFrame, alphas) -> None:
         jaccards = np.array(jaccards)
 
         nonzero_jaccards.append(jaccards[jaccards > 0])
-        fraction_overlapping.append((jaccards > 0).mean() if len(jaccards) else 0.0)
 
     # plot
     positions = np.arange(len(alphas))
@@ -75,14 +70,7 @@ def alpha_sweep(W: pd.DataFrame, alphas) -> None:
     ax.set_xticklabels([f"{a:g}\n(n={len(v)})" for a, v in zip(alphas, nonzero_jaccards)])
     ax.set_xlabel("alpha")
     ax.set_ylabel("Pairwise module Jaccard similarity\n(non-zero pairs)")
-    ax.set_ylim(bottom=0)
-
-    # fraction of module pairs that share at least one gene
-    ax2 = ax.twinx()
-    ax2.plot(positions, fraction_overlapping, color="#DD8452", marker="o", linewidth=2)
-    ax2.set_ylabel("Fraction of module pairs sharing genes", color="#DD8452")
-    ax2.tick_params(axis="y", colors="#DD8452")
-    ax2.set_ylim(0, 1.05)
+    ax.set_ylim(0, 1)
 
     ax.set_title(f"Module overlap across alpha ({len(modules)} modules, {len(module_pairs)} pairs)")
     fig.tight_layout()

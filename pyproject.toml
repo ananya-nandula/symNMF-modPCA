@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,8 +8,20 @@ version = "0.1.0"
 description = "Symmetric NMF-based modPCA"
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE", "src/symnmf_modpca/_vendor/hotspot/LICENSE"]
 authors = [{name = "Ananya Nandula"}]
 requires-python = ">=3.10"
+keywords = ["single-cell", "spatial transcriptomics", "gene modules", "NMF", "PCA", "scverse", "Hotspot"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: OS Independent",
+]
 dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
@@ -23,6 +35,11 @@ dependencies = [
     "pynndescent>=0.5",
     "statsmodels>=0.14",
 ]
+
+[project.urls]
+Homepage = "https://github.com/ananya-nandula/symNMF-modPCA"
+Source = "https://github.com/ananya-nandula/symNMF-modPCA"
+Issues = "https://github.com/ananya-nandula/symNMF-modPCA/issues"
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]
