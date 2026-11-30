@@ -1,6 +1,6 @@
 # symnmf-modpca
 
-Find gene modules, including genes that belong to more than one module, and build a
+Construct overlapping gene modules, and build a PCA-based
 cell representation from them. `symnmf-modpca` follows [scanpy](https://scanpy.readthedocs.io)
 conventions and works directly on `AnnData` objects.
 
@@ -29,12 +29,9 @@ pip install symnmf-modpca
 
 To run Hotspot on a GPU (`run_hotspot(..., use_gpu=True)`), you need an NVIDIA GPU
 and the CuPy build that matches your CUDA version. Check your CUDA version with
-`nvidia-smi`, then install the matching CuPy package, for example:
+`nvidia-smi`, then install the matching CuPy package. 
 
-```bash
-pip install cupy-cuda12x   # CUDA 12
-pip install cupy-cuda13x   # CUDA 13
-```
+
 
 ## Usage
 
