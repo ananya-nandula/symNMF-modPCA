@@ -14,6 +14,7 @@ def run_symnmf(
     n_modules: int,
     random_state: int = 50,
     max_iter: int = 10_000,
+    tol: float = 1e-4,
 ) -> pd.DataFrame:
     
     """Run symmetric NMF on a gene-gene local correlation matrix.
@@ -33,11 +34,21 @@ def run_symnmf(
     max_iter
         Maximum number of symNMF iterations. Increase this if you get a
         warning that symNMF did not converge.
+    tol
+        Relative stopping tolerance for symNMF fitting. Smaller values give 
+        more exact fit but take more iterations.
 
     Returns
     -------
     Genes × modules loading matrix W. The index holds the gene
     names  and the columns are the module numbers
+
+    Notes
+    -----
+    The input matrix is divided by its max value before fitting, so that
+    the magnitude of the matrix values do not impact the symnmf penalty term.
+    The returned loadings are rescaled by the square root of the max,
+    so that W @ W.T approximates the matrix at its original scale.
    
     """
     
@@ -61,12 +72,20 @@ def run_symnmf(
     if not 1 <= n_modules <= n_rows:
         raise ValueError(f"`n_modules` must be between 1 and the number of genes ({n_rows}), got {n_modules}.")
 
+    # check that max_iter is >= 1 and tol > 0
+    if max_iter < 1:
+        raise ValueError(f"`max_iter` must be at least 1, got {max_iter}")
+    if tol <= 0:
+        raise ValueError(f"`tol` must be greater than 0, got {tol}")
+
     # get gene names from local correlation matrix
     genes = local_correlation_matrix.index
 
     # clip the local correlation matrix
     logger.info("Clipping local correlation matrix")
     A = local_correlation_matrix.clip(lower=0).to_numpy(dtype=float)
+    # scale input to max of 1 
+    scale = A.max()
 
     # create initialization matrix
     rng = np.random.RandomState(random_state)
@@ -75,20 +94,20 @@ def run_symnmf(
 
     # running symnmf
     logger.info("Running symNMF with %d modules on %d genes", n_modules, len(genes))
-    snmf = SymNMF(n_modules, maxiter=max_iter)
-    snmf.fit(A, init_matrix)
+    snmf = SymNMF(n_modules, maxiter=max_iter, tol=tol)
+    snmf.fit(A / scale, init_matrix)
 
     if snmf.converged_:
         logger.info("symNMF converged after %d iterations", snmf.n_iter_)
     else:
         warnings.warn(
-            f"symNMF did not converge within {max_iter} iterations; Try increasing `max_iter`.",
+            f"symNMF did not converge within {max_iter} iterations with tol = {tol}; Try increasing `max_iter` or loosening `tol`.",
             RuntimeWarning,
         )
 
     # return the matrix with gene names as index
     W = pd.DataFrame(
-        snmf.W,
+        snmf.W * np.sqrt(scale),
         index=pd.Index(genes, name="Gene"),
         columns=pd.Index(range(1, n_modules + 1), name="Module"),
     )

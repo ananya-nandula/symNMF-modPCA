@@ -426,7 +426,7 @@ class SymNMF:
         if H_init is None:
             #changing initialization
             #H_init = 2 * np.sqrt(np.mean(np.mean(A) / self.k_)) * np.random.rand(self.A.shape[0], self.k_)
-            H_init = 2 * np.sqrt(np.mean(np.mean(A)) / self.k) * np.random.rand(self.A.shape[0], self.k_)
+            H_init = 2 * np.sqrt(np.mean(np.mean(A)) / self.k_) * np.random.rand(self.A.shape[0], self.k_)
         else:
             if H_init.shape[0] != A.shape[0]:
                 raise ValueError(f"H_init.shape[0] != A.shape[0], {H_init.shape[0]} != {A.shape[0]}")
