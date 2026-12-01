@@ -6,7 +6,9 @@ import scipy.linalg as sla
 import time
 
 
-# vendored from https://github.com/kimjingu/nonnegfac-python
+# NNLS solver (nnlsm_blockpivot and helpers) adapted from nonnegfac-python
+# https://github.com/kimjingu/nonnegfac-python
+# Copyright (c) 2014, Nokia Corporation. BSD-3-Clause, see LICENSE_nonnegfac.
 
 
 def nnlsm_blockpivot(A, B, is_input_prod=False, init=None):
@@ -405,6 +407,10 @@ from tqdm import tqdm
 #from .nnls import nnlsm_blockpivot
 
 
+# SymNMF (ANLS) adapted from symmetric-nmf by Kushal Kolar
+# https://github.com/kushalkolar/symmetric-nmf
+# Copyright (c) 2024 Kushal Kolar. MIT License, see LICENSE_symmetric-nmf.
+# Modified: default tol, default (H_init=None) initialization, convergence flag and iteration count.
 class SymNMF:
     """Symmetric NMF using ANLS"""
     def __init__(

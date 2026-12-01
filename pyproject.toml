@@ -7,8 +7,13 @@ name = "symnmf-modpca"
 version = "0.1.0"
 description = "Symmetric NMF-based modPCA"
 readme = "README.md"
-license = "MIT"
-license-files = ["LICENSE", "src/symnmf_modpca/_vendor/hotspot/LICENSE"]
+license = "MIT AND BSD-3-Clause"
+license-files = [
+    "LICENSE",
+    "src/symnmf_modpca/_vendor/hotspot/LICENSE",
+    "src/symnmf_modpca/_core/LICENSE_symmetric-nmf",
+    "src/symnmf_modpca/_core/LICENSE_nonnegfac",
+]
 authors = [{name = "Ananya Nandula"}]
 requires-python = ">=3.10"
 keywords = ["single-cell", "spatial transcriptomics", "gene modules", "NMF", "PCA", "scverse", "Hotspot"]
