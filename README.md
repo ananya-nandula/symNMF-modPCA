@@ -48,8 +48,10 @@ for a full walkthrough.
   with an optional GPU implementation.
 - **Symmetric NMF:** Kuang, D., Ding, C. & Park, H. Symmetric nonnegative matrix
   factorization for graph clustering. *SIAM International Conference on Data Mining* (2012).
-  The non-negative least squares solver is adapted from
-  [nonnegfac-python](https://github.com/kimjingu/nonnegfac-python).
+  The Python implementation is adapted from
+  [symmetric-nmf](https://github.com/kushalkolar/symmetric-nmf) by Kushal Kolar (MIT License),
+  and its non-negative least squares solver from
+  [nonnegfac-python](https://github.com/kimjingu/nonnegfac-python) (BSD-3-Clause, © Nokia Corporation).
 
 ## License
 
